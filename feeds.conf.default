@@ -12,3 +12,4 @@ src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main
 src-git small8 https://github.com/kenzok8/small-package.git
 src-git vantage https://github.com/anothaDev/luci-theme-vantage.git
 src-git easytier https://github.com/EasyTier/luci-app-easytier.git
+src-git honk https://github.com/kenzok8/openwrt-honk.git
