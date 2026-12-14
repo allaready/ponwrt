@@ -9,10 +9,11 @@ on:
         default: 'false'
 
 env:
-  REPO_URL: https://github.com
+  GH: https://github.com
+  REPO_PATH: pbs05/ponwrt.git
   REPO_BRANCH: main
-  # 如果你的 honk 是独立 GitHub 仓库，请填在下面引号内（例如 https://github.com）
-  HONK_REPO_URL: ""
+  # 如果有独立的 honk 仓库，只填 "作者名/仓库名.git"（不要带 https://）
+  HONK_REPO_PATH: ""
   TZ: Asia/Shanghai
 
 jobs:
@@ -43,7 +44,7 @@ jobs:
 
       - name: Clone PonWrt source code
         run: |
-          git clone --depth=1 $REPO_URL -b $REPO_BRANCH openwrt
+          git clone --depth=1 "${GH}/${REPO_PATH}" -b "$REPO_BRANCH" openwrt
           ln -sf $(pwd)/openwrt $GITHUB_WORKSPACE/openwrt
 
       - name: Update & Install Feeds and Custom Packages
@@ -51,17 +52,17 @@ jobs:
         run: |
           # 1. 追加 Nikki 与常用插件源 (保留原 feeds.conf.default 中的 pon 源)
           cat >> feeds.conf.default <<EOF
-          src-git nikki https://github.com
-          src-git small8 https://github.com
+          src-git nikki ${GH}/nikkinikki-org/OpenWrt-nikki.git;main
+          src-git small8 ${GH}/kenzok8/small-package.git
           EOF
 
           # 2. 克隆 Vantage 主题与 EasyTier
-          git clone --depth=1 https://github.com package/luci-theme-vantage
-          git clone --depth=1 https://github.com package/luci-app-easytier
+          git clone --depth=1 "${GH}/anothaDev/luci-theme-vantage.git" package/luci-theme-vantage
+          git clone --depth=1 "${GH}/EasyTier/luci-app-easytier.git" package/luci-app-easytier
 
           # 3. 如果配置了独立 Honk 仓库则自动克隆
-          if [ -n "$HONK_REPO_URL" ]; then
-            git clone --depth=1 "$HONK_REPO_URL" package/luci-app-honk
+          if [ -n "$HONK_REPO_PATH" ]; then
+            git clone --depth=1 "${GH}/${HONK_REPO_PATH}" package/luci-app-honk
           fi
 
           # 4. 更新并安装 Feeds (优先使用 nikki 源防止依赖冲突)
@@ -182,6 +183,6 @@ jobs:
           body: |
             ### 固件信息
             - **机型**：Nokia XG-040G-MF (Airoha AN7583 UBI)
-            - **源码**：[pbs05/ponwrt](https://github.com)
+            - **源码**：pbs05/ponwrt
             - **内置插件**：`luci-app-pon`、Nikki (Mihomo)、Honk、EasyTier、Lucky、UPnP、TTYD、网络带宽监控
-            - **默认主题**：Vantage
+            - **主题**：Vantage
